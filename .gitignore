@@ -1,0 +1,14 @@
+.DS_Store
+.idea/
+.vscode/
+
+# Go build artifacts
+bin/
+dist/
+coverage.out
+*.test
+
+# Local environment
+.env
+.env.*
+!.env.example
