@@ -13,6 +13,9 @@ The goal is not to model any specific institution or trading venue. The goal is 
 - event-first domain modeling
 - deterministic policy evaluation
 - explicit risk decisions
+- clear separation between terminal business rejection and retryable delivery failure
+- snapshot-plus-delta thinking for market-data consistency
+- position modeling that is separate from PnL calculation
 - observable and testable behavior
 - CI/CD practices suitable for a public Go project
 
@@ -21,7 +24,7 @@ The goal is not to model any specific institution or trading venue. The goal is 
 The repository is at the foundation stage. It includes:
 
 - a small policy engine
-- example risk policies
+- example policies for notional, quantity, exposure, concentration, price collar, position limits, restricted instruments, and kill switches
 - a CLI demo
 - unit tests
 - GitHub Actions CI
@@ -52,18 +55,40 @@ Example output:
 
 ## Architecture
 
-The initial implementation focuses on a synchronous core that is easy to test. Future milestones will add asynchronous ingestion, durable event storage, observability, and benchmarked throughput.
+The initial implementation focuses on a synchronous core that is easy to test. Future milestones will add asynchronous ingestion, real-time limit updates, durable event storage, snapshots, replay, observability, and benchmarked throughput.
 
 ```mermaid
 flowchart LR
-  Producer["Event producer"] --> Ingestion["Ingestion adapter"]
+  MarketData["Market data"] --> Ingestion["Event ingestion"]
+  Orders["Orders"] --> Ingestion
+  Limits["Limit updates"] --> Ingestion
+  Ingestion --> Journal["Event journal"]
   Ingestion --> Engine["Risk engine"]
   Engine --> Policies["Policy set"]
-  Engine --> Decision["Risk decision"]
+  Policies --> Decision["Risk decision"]
+  Journal --> Replay["Replay"]
+  Engine --> Snapshots["Snapshots"]
   Decision --> Sink["Decision sink"]
 ```
 
 See [docs/architecture.md](docs/architecture.md) and [docs/roadmap.md](docs/roadmap.md).
+
+## Policy coverage
+
+| Capability | Current status |
+| --- | --- |
+| Financial limit | Implemented as `MaxNotionalPolicy` |
+| Quantity limit | Implemented as `MaxQuantityPolicy` |
+| Exposure by asset | Implemented as `AssetExposurePolicy` |
+| Exposure by account | Implemented as `AccountExposurePolicy` |
+| Concentration | Implemented as `ConcentrationPolicy` |
+| Price collar | Implemented as `PriceCollarPolicy` |
+| Long and short position limits | Implemented as `PositionLimitPolicy` |
+| Kill switch | Implemented as `KillSwitchPolicy` |
+| Order rejection | Implemented through `reject` decisions for critical findings |
+| Real-time limit updates | Planned |
+| Event replay | Planned |
+| Snapshots | Planned |
 
 ## Public safety
 

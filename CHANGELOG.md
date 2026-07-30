@@ -10,6 +10,7 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
 
 - Initial public-safe project scaffold.
 - Minimal composable risk policy engine.
+- Policies for quantity limits, account exposure, asset exposure, concentration, position limits, and kill switches.
 - CLI demo for evaluating synthetic events.
 - Unit tests for allow, review, and reject decisions.
 - CI workflow for formatting, vetting, race-enabled tests, and vulnerability scanning.
